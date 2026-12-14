@@ -144,7 +144,6 @@ export const App: React.FC = () => {
   // Status & Devices background auto-polling every 4 seconds (single in-flight request per endpoint)
   useEffect(() => {
     const timer = setInterval(() => {
-      // Pause polling when browser tab is hidden
       if (document.visibilityState === 'hidden') return;
 
       fetchStatus();
@@ -189,7 +188,6 @@ export const App: React.FC = () => {
   const handleRequestSwitchMode = (targetMode: 'local' | 'databricks') => {
     if (status?.storage_mode === targetMode) return;
 
-    // When switching Local -> Cloud with pending > 0, confirm with the operator
     const pendingCount = status?.pending ?? status?.spool?.pending ?? 0;
     if (targetMode === 'databricks' && pendingCount > 0) {
       setShowConfirmCloudModal(true);
@@ -240,26 +238,26 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#080c14] text-slate-100 flex flex-col font-sans">
+    <div className="min-h-screen bg-[#070a0f] text-[#e8eef5] flex flex-col font-sans">
       {/* Top Header Bar */}
-      <header className="bg-[#0b1021]/95 backdrop-blur-md border-b border-slate-800/80 px-6 py-3.5 sticky top-0 z-30 shadow-md">
+      <header className="bg-[#070a0f] border-b border-[#1e2630] px-6 py-3.5 sticky top-0 z-30">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
           {/* Logo & Product Title */}
           <div className="flex items-center gap-4">
             <BrandLogo size="md" subtitle="Operations Control Plane" />
-            <div className="hidden lg:block border-l border-slate-800 pl-4">
-              <div className="flex items-center gap-2 text-[11px] text-slate-400 font-mono">
-                <span className="text-slate-400">Ingest:</span>
-                <span className="text-sky-300 font-semibold">{advertisedUrl}</span>
+            <div className="hidden lg:block border-l border-[#1e2630] pl-4">
+              <div className="flex items-center gap-2 text-[11px] text-[#9aa8b7] font-mono">
+                <span className="text-[#9aa8b7]">Ingest:</span>
+                <span className="text-[#34d399] font-semibold">{advertisedUrl}</span>
                 <button
                   onClick={handleCopyAdvertisedUrl}
-                  className="p-0.5 text-slate-400 hover:text-white transition-colors"
+                  className="p-0.5 text-[#9aa8b7] hover:text-[#e8eef5] transition-colors"
                   title="Copy Ingest URL"
                 >
-                  {copiedUrl ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                  {copiedUrl ? <Check className="w-3 h-3 text-[#34d399]" /> : <Copy className="w-3 h-3" />}
                 </button>
-                <span className="text-slate-600">&bull;</span>
-                <span className="text-slate-500">Bind: {listenHost}:{listenPort}</span>
+                <span className="text-[#1e2630]">&bull;</span>
+                <span className="text-[#9aa8b7]">Bind: {listenHost}:{listenPort}</span>
               </div>
             </div>
           </div>
@@ -267,39 +265,39 @@ export const App: React.FC = () => {
           {/* Status Badges & Segmented Mode Toggle */}
           <div className="flex items-center gap-3">
             {/* Server Online Badge */}
-            <div className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-950/40 text-emerald-400 border border-emerald-800/40">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            <div className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-950/40 text-[#34d399] border border-emerald-800/40">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#34d399] animate-pulse" />
               Online
             </div>
 
-            {/* Live Auto-Refresh & Last Updated Indicator */}
-            <div className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono bg-slate-900 border border-slate-800 text-slate-300">
+            {/* Live Auto-Refresh Indicator */}
+            <div className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono bg-[#12181f] border border-[#1e2630] text-[#9aa8b7]">
               {isTabVisible ? (
                 <>
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  <span className="text-emerald-400 font-semibold">Live</span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#34d399] animate-pulse" />
+                  <span className="text-[#34d399] font-semibold">Live</span>
                 </>
               ) : (
                 <>
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-                  <span className="text-amber-400 font-semibold">Paused</span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#fbbf24]" />
+                  <span className="text-[#fbbf24] font-semibold">Paused</span>
                 </>
               )}
-              <span className="text-slate-600">&bull;</span>
-              <span className="text-[11px] text-slate-400" title={lastUpdated ? lastUpdated.toISOString() : undefined}>
+              <span className="text-[#1e2630]">&bull;</span>
+              <span className="text-[11px] text-[#9aa8b7]" title={lastUpdated ? lastUpdated.toISOString() : undefined}>
                 {lastUpdated ? lastUpdated.toLocaleTimeString() : 'Syncing...'}
               </span>
             </div>
 
             {/* Segmented Storage Mode Control */}
-            <div className="inline-flex p-0.5 bg-slate-900 border border-slate-700/80 rounded-lg">
+            <div className="inline-flex p-0.5 bg-[#12181f] border border-[#1e2630] rounded-lg">
               <button
                 onClick={() => handleRequestSwitchMode('local')}
                 disabled={isSwitchingMode}
                 className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition-all ${
                   isLocal
-                    ? 'bg-amber-500 text-slate-950 shadow-sm'
-                    : 'text-slate-400 hover:text-slate-200'
+                    ? 'bg-[#18212b] text-[#fbbf24] border border-[#fbbf24]/30 shadow-none font-bold'
+                    : 'text-[#9aa8b7] hover:text-[#e8eef5]'
                 }`}
                 title="Local Mode: retain records in SQLite without auto-flushing to cloud"
               >
@@ -311,8 +309,8 @@ export const App: React.FC = () => {
                 disabled={isSwitchingMode}
                 className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition-all ${
                   !isLocal
-                    ? 'bg-sky-500 text-white shadow-sm'
-                    : 'text-slate-400 hover:text-slate-200'
+                    ? 'bg-[#18212b] text-[#34d399] border border-[#34d399]/30 shadow-none font-bold'
+                    : 'text-[#9aa8b7] hover:text-[#e8eef5]'
                 }`}
                 title="Cloud Mode: stream spooled records to Databricks Lakehouse"
               >
@@ -325,16 +323,16 @@ export const App: React.FC = () => {
             <button
               onClick={handleRefreshAll}
               disabled={isLoadingStatus || isLoadingDevices}
-              className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 transition-colors disabled:opacity-50"
+              className="p-1.5 rounded-lg bg-[#12181f] hover:bg-[#18212b] border border-[#1e2630] text-[#9aa8b7] hover:text-[#e8eef5] transition-colors disabled:opacity-50"
               title="Manual Refresh"
             >
-              <RotateCw className={`w-4 h-4 ${isLoadingStatus || isLoadingDevices ? 'animate-spin text-sky-400' : ''}`} />
+              <RotateCw className={`w-4 h-4 ${isLoadingStatus || isLoadingDevices ? 'animate-spin text-[#34d399]' : ''}`} />
             </button>
 
             {/* External Link to Landing */}
             <a
               href="/"
-              className="hidden md:inline-flex items-center gap-1 text-xs text-slate-400 hover:text-slate-200 px-2 py-1 rounded hover:bg-slate-900 transition-colors"
+              className="hidden md:inline-flex items-center gap-1 text-xs text-[#9aa8b7] hover:text-[#e8eef5] px-2 py-1 rounded hover:bg-[#12181f] transition-colors"
             >
               <span>Landing</span>
               <ExternalLink className="w-3 h-3" />
@@ -347,22 +345,22 @@ export const App: React.FC = () => {
       <main className="max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 flex-1 flex flex-col space-y-6">
         {/* Toast Notification */}
         {notification && (
-          <div className={`p-3.5 rounded-xl border flex items-center justify-between shadow-lg text-xs transition-all ${
+          <div className={`p-3.5 rounded-xl border flex items-center justify-between text-xs transition-all ${
             notification.type === 'success'
-              ? 'bg-emerald-950/90 border-emerald-500/40 text-emerald-200'
-              : 'bg-rose-950/90 border-rose-500/40 text-rose-200'
+              ? 'bg-[#12181f] border-emerald-500/40 text-[#34d399]'
+              : 'bg-[#12181f] border-rose-500/40 text-[#fb7185]'
           }`}>
             <div className="flex items-center gap-2">
               {notification.type === 'success' ? (
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                <CheckCircle2 className="w-4 h-4 text-[#34d399]" />
               ) : (
-                <AlertCircle className="w-4 h-4 text-rose-400" />
+                <AlertCircle className="w-4 h-4 text-[#fb7185]" />
               )}
               <span className="font-medium">{notification.message}</span>
             </div>
             <button
               onClick={() => setNotification(null)}
-              className="text-slate-400 hover:text-white text-xs px-2"
+              className="text-[#9aa8b7] hover:text-[#e8eef5] text-xs px-2"
             >
               &times;
             </button>
@@ -370,14 +368,14 @@ export const App: React.FC = () => {
         )}
 
         {/* Navigation Tabs */}
-        <div className="flex items-center gap-2 border-b border-slate-800/80 pb-3 overflow-x-auto">
+        <div className="flex items-center gap-2 border-b border-[#1e2630] pb-3 overflow-x-auto">
           {/* Tab 1: Overview */}
           <button
             onClick={() => setActiveTab('overview')}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
               activeTab === 'overview'
-                ? 'bg-sky-500 text-white shadow-md shadow-sky-500/20'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
+                ? 'bg-[#18212b] text-[#34d399] border border-emerald-500/30'
+                : 'text-[#9aa8b7] hover:text-[#e8eef5] hover:bg-[#12181f]'
             }`}
           >
             <Server className="w-3.5 h-3.5" />
@@ -392,14 +390,14 @@ export const App: React.FC = () => {
             }}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
               activeTab === 'devices'
-                ? 'bg-sky-500 text-white shadow-md shadow-sky-500/20'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
+                ? 'bg-[#18212b] text-[#34d399] border border-emerald-500/30'
+                : 'text-[#9aa8b7] hover:text-[#e8eef5] hover:bg-[#12181f]'
             }`}
           >
             <Cpu className="w-3.5 h-3.5" />
             <span>Devices</span>
             <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
-              activeTab === 'devices' ? 'bg-sky-700 text-white' : 'bg-slate-800 text-slate-300'
+              activeTab === 'devices' ? 'bg-[#12181f] text-[#34d399] border border-emerald-500/30' : 'bg-[#12181f] text-[#9aa8b7] border border-[#1e2630]'
             }`}>
               {deviceTotal}
             </span>
@@ -410,16 +408,14 @@ export const App: React.FC = () => {
             onClick={() => setActiveTab('spool')}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
               activeTab === 'spool'
-                ? 'bg-sky-500 text-white shadow-md shadow-sky-500/20'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
+                ? 'bg-[#18212b] text-[#34d399] border border-emerald-500/30'
+                : 'text-[#9aa8b7] hover:text-[#e8eef5] hover:bg-[#12181f]'
             }`}
           >
             <HardDrive className="w-3.5 h-3.5" />
             <span>Spool Queue</span>
             {pendingSpool > 0 && (
-              <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
-                activeTab === 'spool' ? 'bg-indigo-700 text-white' : 'bg-indigo-950 text-indigo-300 border border-indigo-800'
-              }`}>
+              <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-[#18212b] text-[#fbbf24] border border-[#fbbf24]/30">
                 {pendingSpool}
               </span>
             )}
@@ -433,13 +429,13 @@ export const App: React.FC = () => {
             }}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
               activeTab === 'logs'
-                ? 'bg-sky-500 text-white shadow-md shadow-sky-500/20'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
+                ? 'bg-[#18212b] text-[#34d399] border border-emerald-500/30'
+                : 'text-[#9aa8b7] hover:text-[#e8eef5] hover:bg-[#12181f]'
             }`}
           >
             <Terminal className="w-3.5 h-3.5" />
             <span>Logs</span>
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse ml-0.5" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[#34d399] animate-pulse ml-0.5" />
           </button>
         </div>
 
@@ -495,35 +491,35 @@ export const App: React.FC = () => {
 
       {/* Confirmation Modal: Switching Local -> Cloud with Pending Records */}
       {showConfirmCloudModal && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#0f172a] border border-sky-500/30 rounded-2xl max-w-lg w-full p-6 shadow-2xl relative space-y-4">
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-[#12181f] border border-[#1e2630] rounded-2xl max-w-lg w-full p-6 shadow-2xl relative space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-sky-500/10 border border-sky-500/30 flex items-center justify-center text-sky-400 shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-[#18212b] border border-emerald-500/30 flex items-center justify-center text-[#34d399] shrink-0">
                 <Database className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-slate-100">
+                <h3 className="text-base font-bold text-[#e8eef5]">
                   Switch to Cloud (Databricks) Mode
                 </h3>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-[#9aa8b7]">
                   Enable automated cloud streaming for pending telemetry
                 </p>
               </div>
             </div>
 
-            <div className="bg-amber-950/20 border border-amber-500/30 rounded-xl p-3.5 text-xs text-amber-200/90 space-y-2">
-              <div className="flex items-center gap-2 font-semibold text-amber-300">
+            <div className="bg-[#18212b] border border-[#fbbf24]/30 rounded-xl p-3.5 text-xs text-[#e8eef5] space-y-2">
+              <div className="flex items-center gap-2 font-semibold text-[#fbbf24]">
                 <AlertTriangle className="w-4 h-4 shrink-0" />
                 <span>{pendingSpool} pending records in local SQLite spool</span>
               </div>
-              <p className="leading-relaxed text-slate-300">
+              <p className="leading-relaxed text-[#9aa8b7]">
                 Switching to Cloud mode will activate background flushing. Spool batches will be transmitted into Databricks SQL landing tables.
               </p>
             </div>
 
-            <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3 text-[11px] text-slate-400 space-y-1">
-              <div className="font-semibold text-slate-200 flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+            <div className="bg-[#070a0f] border border-[#1e2630] rounded-xl p-3 text-[11px] text-[#9aa8b7] space-y-1">
+              <div className="font-semibold text-[#e8eef5] flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#34d399]" />
                 <span>App-Level Durability Guarantee:</span>
               </div>
               <p className="leading-relaxed">
@@ -534,14 +530,14 @@ export const App: React.FC = () => {
             <div className="flex items-center justify-end gap-3 pt-2">
               <button
                 onClick={() => setShowConfirmCloudModal(false)}
-                className="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors"
+                className="px-4 py-2 rounded-lg text-xs font-semibold bg-[#18212b] hover:bg-[#202c39] border border-[#1e2630] text-[#e8eef5] transition-colors"
               >
                 Cancel
               </button>
               <button
                 onClick={handleConfirmSwitchCloud}
                 disabled={isSwitchingMode}
-                className="px-5 py-2 rounded-lg text-xs font-semibold bg-sky-500 hover:bg-sky-400 text-white shadow-lg shadow-sky-500/25 transition-all flex items-center gap-2"
+                className="px-5 py-2 rounded-lg text-xs font-bold bg-[#34d399] hover:bg-[#2ecc8f] text-slate-950 transition-all flex items-center gap-2"
               >
                 {isSwitchingMode ? <RotateCw className="w-3.5 h-3.5 animate-spin" /> : null}
                 <span>Confirm Switch to Cloud</span>
@@ -552,13 +548,13 @@ export const App: React.FC = () => {
       )}
 
       {/* Footer */}
-      <footer className="border-t border-slate-800/80 px-6 py-4 text-xs text-slate-500 bg-[#060910]">
+      <footer className="border-t border-[#1e2630] px-6 py-4 text-xs text-[#9aa8b7] bg-[#070a0f]">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
           <span>EdgeShield Ops Control Plane &bull; Industrial Edge Observability</span>
           <div className="flex items-center gap-4 font-mono text-[11px]">
-            <span>Storage: <strong className="text-slate-300 capitalize">{status?.storage_mode}</strong></span>
-            <span>Spool: <strong className="text-slate-300">{pendingSpool} pending</strong></span>
-            <span>Devices: <strong className="text-slate-300">{deviceOnline}/{deviceTotal} online</strong></span>
+            <span>Storage: <strong className="text-[#e8eef5] capitalize">{status?.storage_mode}</strong></span>
+            <span>Spool: <strong className="text-[#e8eef5]">{pendingSpool} pending</strong></span>
+            <span>Devices: <strong className="text-[#e8eef5]">{deviceOnline}/{deviceTotal} online</strong></span>
           </div>
         </div>
       </footer>

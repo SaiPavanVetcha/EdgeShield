@@ -4,23 +4,37 @@
 
 :root {
   color-scheme: dark;
+  --bg-page: #070a0f;
+  --bg-card: #12181f;
+  --bg-elevated: #18212b;
+  --border-color: #1e2630;
+  --text-primary: #e8eef5;
+  --text-muted: #9aa8b7;
+  --accent-emerald: #34d399;
+  --warning-amber: #fbbf24;
+  --danger-rose: #fb7185;
 }
 
-/* Custom dark scrollbar */
+body {
+  background-color: #070a0f;
+  color: #e8eef5;
+}
+
+/* Custom industrial dark scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #080c14;
+  background: #070a0f;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
+  background: #1e2630;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+  background: #2a3543;
 }

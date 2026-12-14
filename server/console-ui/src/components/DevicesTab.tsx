@@ -73,46 +73,46 @@ export const DevicesTab: React.FC<DevicesTabProps> = ({
   return (
     <div className="space-y-4">
       {/* Top Filter and Search Bar */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-[#0f172a] border border-slate-800 rounded-xl p-4 shadow-md">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-[#12181f] border border-[#1e2630] rounded-xl p-4 shadow-none">
         <div className="flex items-center gap-3">
           <div className="relative flex-1 sm:w-72">
-            <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#9aa8b7] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search ID, host, room, IP..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg pl-9 pr-3 py-1.5 text-xs text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-sky-500 font-mono"
+              className="w-full bg-[#070a0f] border border-[#1e2630] rounded-lg pl-9 pr-3 py-1.5 text-xs text-[#e8eef5] placeholder:text-[#9aa8b7] focus:outline-none focus:border-[#34d399] font-mono"
             />
           </div>
 
-          <div className="flex items-center bg-slate-950 p-0.5 rounded-lg border border-slate-800 text-xs">
+          <div className="flex items-center bg-[#070a0f] p-0.5 rounded-lg border border-[#1e2630] text-xs">
             <button
               onClick={() => setFilterMode('all')}
-              className={`px-2.5 py-1 rounded text-xs font-medium transition-colors ${
+              className={`px-2.5 py-1 rounded text-xs font-semibold transition-colors ${
                 filterMode === 'all'
-                  ? 'bg-sky-500 text-white'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-[#18212b] text-[#e8eef5] border border-[#1e2630]'
+                  : 'text-[#9aa8b7] hover:text-[#e8eef5]'
               }`}
             >
               All ({safeTotal})
             </button>
             <button
               onClick={() => setFilterMode('online')}
-              className={`px-2.5 py-1 rounded text-xs font-medium transition-colors ${
+              className={`px-2.5 py-1 rounded text-xs font-semibold transition-colors ${
                 filterMode === 'online'
-                  ? 'bg-emerald-500 text-white'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-emerald-950/40 text-[#34d399] border border-emerald-800/40'
+                  : 'text-[#9aa8b7] hover:text-[#e8eef5]'
               }`}
             >
               Online ({safeOnline})
             </button>
             <button
               onClick={() => setFilterMode('offline')}
-              className={`px-2.5 py-1 rounded text-xs font-medium transition-colors ${
+              className={`px-2.5 py-1 rounded text-xs font-semibold transition-colors ${
                 filterMode === 'offline'
-                  ? 'bg-slate-700 text-white'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-[#18212b] text-[#9aa8b7] border border-[#1e2630]'
+                  : 'text-[#9aa8b7] hover:text-[#e8eef5]'
               }`}
             >
               Offline ({Math.max(0, safeTotal - safeOnline)})
@@ -124,22 +124,22 @@ export const DevicesTab: React.FC<DevicesTabProps> = ({
           <button
             onClick={onRefresh}
             disabled={isLoading}
-            className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-medium text-slate-200 transition-colors disabled:opacity-50"
+            className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#18212b] hover:bg-[#202c39] border border-[#1e2630] text-xs font-semibold text-[#e8eef5] transition-colors disabled:opacity-50"
           >
-            <RotateCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin text-sky-400' : ''}`} />
+            <RotateCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin text-[#34d399]' : ''}`} />
             <span>Refresh</span>
           </button>
         )}
       </div>
 
       {/* Devices Table */}
-      <div className="bg-[#0f172a] border border-slate-800 rounded-xl overflow-hidden shadow-lg">
+      <div className="bg-[#12181f] border border-[#1e2630] rounded-xl overflow-hidden shadow-none">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#0b1021] text-slate-400 font-semibold border-b border-slate-800 uppercase tracking-wider text-[11px]">
+            <thead className="bg-[#18212b] text-[#9aa8b7] font-semibold border-b border-[#1e2630] uppercase tracking-wider text-[11px]">
               <tr>
                 <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4">Device ID & Hostname</th>
+                <th className="py-3 px-4">Device ID &amp; Hostname</th>
                 <th className="py-3 px-4">Type / Platform</th>
                 <th className="py-3 px-4">Physical Room</th>
                 <th className="py-3 px-4">Client IP</th>
@@ -147,13 +147,13 @@ export const DevicesTab: React.FC<DevicesTabProps> = ({
                 <th className="py-3 px-4 text-right">Payloads</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/60 font-mono">
+            <tbody className="divide-y divide-[#1e2630] font-mono">
               {filteredDevices.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-slate-400 font-sans">
-                    <Monitor className="w-8 h-8 text-slate-600 mx-auto mb-2" />
-                    <p className="text-sm font-semibold text-slate-300">No edge devices found</p>
-                    <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+                  <td colSpan={7} className="py-12 text-center text-[#9aa8b7] font-sans">
+                    <Monitor className="w-8 h-8 text-[#9aa8b7] mx-auto mb-2 opacity-50" />
+                    <p className="text-sm font-semibold text-[#e8eef5]">No edge devices found</p>
+                    <p className="text-xs text-[#9aa8b7] mt-1 max-w-sm mx-auto">
                       {search
                         ? 'No devices match your search filter.'
                         : 'Edge devices will appear automatically upon their first telemetry transmission to /metrics.'}
@@ -164,18 +164,18 @@ export const DevicesTab: React.FC<DevicesTabProps> = ({
                 filteredDevices.map((dev, idx) => (
                   <tr
                     key={dev.device_id || `dev-${idx}`}
-                    className="hover:bg-slate-850/50 transition-colors"
+                    className="hover:bg-[#18212b]/60 transition-colors"
                   >
                     {/* Status */}
                     <td className="py-3.5 px-4">
                       {dev.is_online ? (
-                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-semibold font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-semibold font-mono bg-emerald-950/40 text-[#34d399] border border-emerald-800/40">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#34d399] animate-pulse" />
                           Online
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-semibold font-mono bg-slate-800 text-slate-400 border border-slate-700">
-                          <span className="w-1.5 h-1.5 rounded-full bg-slate-500" />
+                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-semibold font-mono bg-[#18212b] text-[#9aa8b7] border border-[#1e2630]">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#9aa8b7]" />
                           Offline
                         </span>
                       )}
@@ -183,21 +183,21 @@ export const DevicesTab: React.FC<DevicesTabProps> = ({
 
                     {/* ID & Hostname */}
                     <td className="py-3.5 px-4 font-sans">
-                      <div className="font-semibold text-slate-200 flex items-center gap-1.5">
-                        <Cpu className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+                      <div className="font-semibold text-[#e8eef5] flex items-center gap-1.5">
+                        <Cpu className="w-3.5 h-3.5 text-[#34d399] shrink-0" />
                         <span>{dev.hostname || dev.device_id || 'Unknown Device'}</span>
                       </div>
-                      <div className="text-[11px] font-mono text-slate-400 mt-0.5">
+                      <div className="text-[11px] font-mono text-[#9aa8b7] mt-0.5">
                         {dev.device_id || '—'}
                       </div>
                     </td>
 
                     {/* Type & Platform */}
                     <td className="py-3.5 px-4">
-                      <div className="text-slate-200 capitalize">
+                      <div className="text-[#e8eef5] capitalize">
                         {dev.type ? String(dev.type).replace(/_/g, ' ') : 'PC Telemetry'}
                       </div>
-                      <div className="text-[10px] text-slate-400 mt-0.5">
+                      <div className="text-[10px] text-[#9aa8b7] mt-0.5">
                         {dev.platform || '—'}
                       </div>
                     </td>
@@ -205,37 +205,37 @@ export const DevicesTab: React.FC<DevicesTabProps> = ({
                     {/* Physical Room */}
                     <td className="py-3.5 px-4">
                       {dev.room && String(dev.room).trim() ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-amber-500/15 text-amber-400 border border-amber-500/30">
-                          <MapPin className="w-3 h-3 text-amber-400" />
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-[#18212b] text-[#e8eef5] border border-[#1e2630]">
+                          <MapPin className="w-3 h-3 text-[#34d399]" />
                           {String(dev.room).trim()}
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-mono text-slate-400 bg-slate-800/80 border border-slate-700/80">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-mono text-[#9aa8b7] bg-[#12181f] border border-[#1e2630] italic">
                           Unassigned
                         </span>
                       )}
                     </td>
 
                     {/* Client IP */}
-                    <td className="py-3.5 px-4 text-slate-300 text-xs">
+                    <td className="py-3.5 px-4 text-[#e8eef5] text-xs">
                       {dev.client_ip && dev.client_ip !== 'unknown' ? dev.client_ip : '—'}
                     </td>
 
                     {/* Last Seen */}
                     <td className="py-3.5 px-4 text-xs font-sans">
-                      <div className="text-slate-200 flex items-center gap-1 font-mono">
-                        <Clock className="w-3 h-3 text-slate-500" />
+                      <div className="text-[#e8eef5] flex items-center gap-1 font-mono">
+                        <Clock className="w-3 h-3 text-[#9aa8b7]" />
                         <span>{formatLastSeen(dev.last_seen_utc, dev.seconds_since_seen)}</span>
                       </div>
-                      <div className="text-[10px] text-slate-500 font-mono mt-0.5">
+                      <div className="text-[10px] text-[#9aa8b7] font-mono mt-0.5">
                         {typeof dev.last_seen_utc === 'string' && dev.last_seen_utc
                           ? dev.last_seen_utc.replace('T', ' ').slice(0, 19)
                           : '—'}
                       </div>
                     </td>
 
-                    {/* Payload Count (Defensive against undefined/null) */}
-                    <td className="py-3.5 px-4 text-right font-mono font-semibold text-slate-300">
+                    {/* Payload Count */}
+                    <td className="py-3.5 px-4 text-right font-mono font-semibold text-[#e8eef5]">
                       {(dev.payload_count ?? 0).toLocaleString()}
                     </td>
                   </tr>

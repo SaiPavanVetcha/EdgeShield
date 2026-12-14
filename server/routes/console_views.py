@@ -22,26 +22,21 @@ def render_landing_html(status_data: Dict[str, Any]) -> str:
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>EdgeShield Central Server &bull; Edge Ingestion &amp; Lakehouse Streaming</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Cpath d='M16 3L5 7.2v8.5c0 7.2 4.7 11.8 11 13.3 6.3-1.5 11-6.1 11-13.3V7.2L16 3z' fill='%23091122' stroke='%2338bdf8' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M9 16.2h3.2l2-3.8 3.6 7.4 2-3.6H23' stroke='%2338bdf8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='16' r='2' fill='%2338bdf8'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Cpath d='M16 3L5 7.2v8.5c0 7.2 4.7 11.8 11 13.3 6.3-1.5 11-6.1 11-13.3V7.2L16 3z' fill='%23070a0f' stroke='%2334d399' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M9 16.2h3.2l2-3.8 3.6 7.4 2-3.6H23' stroke='%2334d399' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='16' r='2' fill='%2334d399'/%3E%3C/svg%3E" />
   <style>
     :root {{
-      --bg-page: #080c14;
-      --bg-card: #0f172a;
-      --bg-subtle: #141e33;
-      --border-subtle: #1e293b;
-      --border-medium: #334155;
-      --border-accent: #38bdf8;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --text-dim: #64748b;
-      --accent: #38bdf8;
-      --accent-hover: #0284c7;
-      --green: #22c55e;
-      --green-glow: rgba(34, 197, 94, 0.15);
-      --amber: #f59e0b;
-      --amber-glow: rgba(245, 158, 11, 0.15);
-      --purple: #a855f7;
-      --purple-glow: rgba(168, 85, 247, 0.15);
+      --bg-page: #070a0f;
+      --bg-card: #12181f;
+      --bg-elevated: #18212b;
+      --border-subtle: #1e2630;
+      --border-medium: #2a3543;
+      --text-main: #e8eef5;
+      --text-muted: #9aa8b7;
+      --text-dim: #6b7a8a;
+      --accent: #34d399;
+      --accent-hover: #2ecc8f;
+      --warning: #fbbf24;
+      --danger: #fb7185;
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }}
@@ -56,20 +51,15 @@ def render_landing_html(status_data: Dict[str, Any]) -> str:
       align-items: center;
       justify-content: center;
       padding: 2.5rem 1.5rem;
-      background-image: 
-        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.08) 0%, transparent 65%),
-        linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-      background-size: 100% 100%, 32px 32px, 32px 32px;
     }}
     .container {{
       max-width: 920px;
       width: 100%;
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
-      border-radius: 20px;
+      border-radius: 16px;
       padding: 2.75rem;
-      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.75);
+      box-shadow: none;
     }}
     .header {{
       display: flex;
@@ -89,7 +79,7 @@ def render_landing_html(status_data: Dict[str, Any]) -> str:
       line-height: 1;
     }}
     .wordmark-edge {{
-      color: #ffffff;
+      color: #e8eef5;
     }}
     .wordmark-shield {{
       color: var(--accent);
@@ -98,8 +88,8 @@ def render_landing_html(status_data: Dict[str, Any]) -> str:
       font-family: var(--font-mono);
       font-size: 0.7rem;
       color: var(--accent);
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.25);
+      background: rgba(52, 211, 153, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.3);
       padding: 0.2rem 0.5rem;
       border-radius: 6px;
       font-weight: 600;
@@ -107,16 +97,16 @@ def render_landing_html(status_data: Dict[str, Any]) -> str:
       margin-left: 0.35rem;
     }}
     .tagline {{
-      color: var(--accent);
-      font-size: 0.95rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
       font-weight: 600;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
-      margin-top: 0.3rem;
+      margin-top: 0.35rem;
     }}
     .subtitle {{
       color: var(--text-muted);
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       line-height: 1.6;
       margin-top: 0.75rem;
       margin-bottom: 2rem;
@@ -130,7 +120,7 @@ def render_landing_html(status_data: Dict[str, Any]) -> str:
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: var(--text-dim);
+      color: var(--text-muted);
       margin-bottom: 0.85rem;
     }}
     .pipeline-strip {{
@@ -139,9 +129,9 @@ def render_landing_html(status_data: Dict[str, Any]) -> str:
       align-items: center;
       justify-content: space-between;
       gap: 0.5rem;
-      background: var(--bg-subtle);
+      background: var(--bg-elevated);
       border: 1px solid var(--border-subtle);
-      border-radius: 14px;
+      border-radius: 12px;
       padding: 1.25rem 1.5rem;
     }}
     .pipe-node {{
@@ -153,19 +143,20 @@ def render_landing_html(status_data: Dict[str, Any]) -> str:
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 32px;
-      height: 32px;
+      width: 30px;
+      height: 30px;
       border-radius: 8px;
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      color: var(--accent);
-      font-size: 0.95rem;
+      background: #12181f;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      font-size: 0.88rem;
       font-weight: 700;
+      font-family: var(--font-mono);
     }}
     .pipe-active {{
-      background: rgba(56, 189, 248, 0.25);
+      background: rgba(52, 211, 153, 0.15);
       border-color: var(--accent);
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.3);
+      color: var(--accent);
     }}
     .pipe-content {{
       display: flex;
@@ -182,7 +173,7 @@ def render_landing_html(status_data: Dict[str, Any]) -> str:
       font-family: var(--font-mono);
     }}
     .pipe-arrow {{
-      color: var(--text-dim);
+      color: var(--border-medium);
       font-size: 1.1rem;
       font-weight: 700;
     }}
@@ -201,37 +192,33 @@ def render_landing_html(status_data: Dict[str, Any]) -> str:
       gap: 0.55rem;
       padding: 0.5rem 0.95rem;
       border-radius: 9999px;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 600;
-      border: 1px solid transparent;
-      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-main);
     }}
     .pill-green {{
-      background: var(--green-glow);
-      color: var(--green);
-      border-color: rgba(34, 197, 94, 0.3);
+      background: rgba(52, 211, 153, 0.1);
+      color: var(--accent);
+      border-color: rgba(52, 211, 153, 0.3);
     }}
     .pill-amber {{
-      background: var(--amber-glow);
-      color: var(--amber);
-      border-color: rgba(245, 158, 11, 0.3);
+      background: rgba(251, 191, 36, 0.1);
+      color: var(--warning);
+      border-color: rgba(251, 191, 36, 0.3);
     }}
     .pill-accent {{
-      background: rgba(56, 189, 248, 0.12);
-      color: var(--accent);
-      border-color: rgba(56, 189, 248, 0.25);
-    }}
-    .pill-purple {{
-      background: var(--purple-glow);
-      color: #c084fc;
-      border-color: rgba(168, 85, 247, 0.3);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border-color: var(--border-subtle);
     }}
     .dot-pulse {{
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
-      background-color: var(--green);
-      box-shadow: 0 0 10px var(--green);
+      background-color: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
       animation: pulse 2s infinite ease-in-out;
     }}
     @keyframes pulse {{
@@ -242,9 +229,9 @@ def render_landing_html(status_data: Dict[str, Any]) -> str:
     .hero-cta-box {{
       margin-bottom: 2rem;
       padding: 1.5rem;
-      background: linear-gradient(135deg, rgba(2, 132, 199, 0.15) 0%, rgba(37, 99, 235, 0.08) 100%);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      border-radius: 14px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -271,30 +258,28 @@ def render_landing_html(status_data: Dict[str, Any]) -> str:
       display: inline-flex;
       align-items: center;
       gap: 0.6rem;
-      background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
-      color: white;
+      background: var(--accent);
+      color: #070a0f;
       padding: 0.75rem 1.4rem;
-      border-radius: 10px;
+      border-radius: 8px;
       font-size: 0.95rem;
-      font-weight: 600;
+      font-weight: 700;
       text-decoration: none;
       transition: all 0.2s ease;
       white-space: nowrap;
-      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.4);
     }}
     .btn-cta:hover {{
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(2, 132, 199, 0.55);
+      background: var(--accent-hover);
     }}
     .btn-secondary {{
       display: inline-flex;
       align-items: center;
       gap: 0.5rem;
-      background: var(--bg-subtle);
+      background: var(--bg-card);
       color: var(--text-main);
-      border: 1px solid var(--border-medium);
+      border: 1px solid var(--border-subtle);
       padding: 0.75rem 1.2rem;
-      border-radius: 10px;
+      border-radius: 8px;
       font-size: 0.9rem;
       font-weight: 600;
       text-decoration: none;
@@ -302,9 +287,9 @@ def render_landing_html(status_data: Dict[str, Any]) -> str:
       white-space: nowrap;
     }}
     .btn-secondary:hover {{
-      border-color: var(--accent);
-      background: rgba(56, 189, 248, 0.08);
-      transform: translateY(-2px);
+      border-color: var(--border-medium);
+      color: #ffffff;
+      background: var(--border-subtle);
     }}
     .footer {{
       padding-top: 1.25rem;
@@ -315,14 +300,15 @@ def render_landing_html(status_data: Dict[str, Any]) -> str:
       align-items: center;
       gap: 1rem;
       font-size: 0.82rem;
-      color: var(--text-dim);
+      color: var(--text-muted);
     }}
     code {{
       font-family: var(--font-mono);
-      background: rgba(0, 0, 0, 0.35);
+      background: #070a0f;
       padding: 0.2rem 0.45rem;
       border-radius: 4px;
       color: var(--accent);
+      border: 1px solid var(--border-subtle);
     }}
     a.subtle-link {{
       color: var(--accent);
@@ -335,23 +321,23 @@ def render_landing_html(status_data: Dict[str, Any]) -> str:
 </head>
 <body>
   <div class="container">
-    <!-- Header with Original Brand SVG Logo -->
+    <!-- Header with Industrial Monitor Brand SVG Logo -->
     <div class="header">
-      <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" style="width: 52px; height: 52px; filter: drop-shadow(0 0 14px rgba(56,189,248,0.4)); flex-shrink: 0;">
+      <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" style="width: 48px; height: 48px; flex-shrink: 0;" aria-label="EdgeShield Logo">
         <defs>
           <linearGradient id="shieldGradLanding" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#38bdf8"/>
-            <stop offset="100%" stop-color="#2563eb"/>
+            <stop offset="0%" stop-color="#34d399"/>
+            <stop offset="100%" stop-color="#059669"/>
           </linearGradient>
           <linearGradient id="pulseGradLanding" x1="7" y1="16" x2="25" y2="16" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#38bdf8"/>
-            <stop offset="50%" stop-color="#7dd3fc"/>
-            <stop offset="100%" stop-color="#60a5fa"/>
+            <stop offset="0%" stop-color="#34d399"/>
+            <stop offset="50%" stop-color="#6ee7b7"/>
+            <stop offset="100%" stop-color="#34d399"/>
           </linearGradient>
         </defs>
-        <path d="M16 3L5 7.2v8.5c0 7.2 4.7 11.8 11 13.3 6.3-1.5 11-6.1 11-13.3V7.2L16 3z" fill="#091122" stroke="url(#shieldGradLanding)" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M9 16.2h3.2l2-3.8 3.6 7.4 2-3.6H23" stroke="url(#pulseGradLanding)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="16" cy="16" r="2" fill="#38bdf8"/>
+        <path d="M16 3L5 7.2v8.5c0 7.2 4.7 11.8 11 13.3 6.3-1.5 11-6.1 11-13.3V7.2L16 3z" fill="#0b1016" stroke="url(#shieldGradLanding)" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M9 16.2h3.2l2-3.8 3.6 7.4 2-3.6H23" stroke="url(#pulseGradLanding)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="16" cy="16" r="1.8" fill="#34d399"/>
       </svg>
       <div>
         <div class="brand-wrap">
@@ -411,17 +397,17 @@ def render_landing_html(status_data: Dict[str, Any]) -> str:
         <div class="pill pill-green" title="Ingestion service is active and accepting metrics">
           <span class="dot-pulse"></span> Server: Online
         </div>
-        <div class="pill pill-purple" title="Active persistence mode (local spool vs Databricks lakehouse)">
-          Storage: <span id="pill-mode" style="font-weight: 700; text-transform: uppercase; margin-left: 3px;">{storage_mode}</span>
+        <div class="pill pill-accent" title="Active persistence mode (local spool vs Databricks lakehouse)">
+          Storage: <span id="pill-mode" style="font-weight: 700; text-transform: uppercase; margin-left: 3px; color: var(--accent);">{storage_mode}</span>
         </div>
         <div class="pill pill-amber" title="Records waiting in durable SQLite spool">
           Spool: <span id="pill-spool" style="font-weight: 700; margin-left: 3px;">{spool_pending}</span>&nbsp;pending
         </div>
         <div class="pill pill-accent" title="Active edge devices within last 120s vs total known">
-          Devices: <span id="pill-devices" style="font-weight: 700; margin-left: 3px;">{devices_online} online / {devices_total} total</span>
+          Devices: <span id="pill-devices" style="font-weight: 700; margin-left: 3px; color: var(--accent);">{devices_online} online / {devices_total} total</span>
         </div>
         <div class="pill pill-accent" title="Primary advertised endpoint for edge device ingestion">
-          Ingest URL: <span id="pill-advertised" style="font-family: var(--font-mono); font-weight: 700; margin-left: 3px;">{advertised_url}</span>
+          Ingest URL: <span id="pill-advertised" style="font-family: var(--font-mono); font-weight: 700; margin-left: 3px; color: var(--accent);">{advertised_url}</span>
         </div>
       </div>
     </div>
@@ -429,7 +415,7 @@ def render_landing_html(status_data: Dict[str, Any]) -> str:
     <!-- Hero CTA Box with Actions -->
     <div class="hero-cta-box">
       <div>
-        <div class="cta-text">EdgeShield Operations Console</div>
+        <div class="cta-text">EdgeShield Central Server Console</div>
         <div class="cta-sub">Inspect edge fleet, manage spool flush, toggle storage mode &amp; view live health diagnostics</div>
       </div>
       <div class="cta-buttons">
