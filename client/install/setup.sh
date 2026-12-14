@@ -63,22 +63,41 @@ else
     VENV_PYTHON="$VENV_DIR/bin/python"
 fi
 
-# 3. Install client dependencies into .venv
-if [ -f "$REQ_FILE" ]; then
-    echo "[*] Installing client dependencies into .venv from requirements.txt..."
-    set +e
-    "$VENV_PYTHON" -m pip install --quiet --upgrade pip 2>/dev/null
-    "$VENV_PYTHON" -m pip install -r "$REQ_FILE"
-    PIP_STATUS=$?
-    set -e
-    if [ $PIP_STATUS -eq 0 ]; then
-        echo "[+] Dependencies installed successfully."
-    else
-        echo "[!] Warning: pip install exited with code $PIP_STATUS. If offline or in a restricted network, install dependencies when connected via: $VENV_PYTHON -m pip install -r $REQ_FILE"
-    fi
-else
-    echo "[!] Warning: $REQ_FILE not found. Skipping dependency installation."
+# 3. Bootstrap pip inside .venv and install client dependencies (hard-fail on any error)
+echo "[*] Bootstrapping pip inside .venv..."
+if ! "$VENV_PYTHON" -m ensurepip --upgrade; then
+    echo "[!] Error: ensurepip failed inside .venv." >&2
+    echo "    Retry command: $VENV_PYTHON -m ensurepip --upgrade" >&2
+    exit 1
 fi
+
+if ! "$VENV_PYTHON" -m pip install --no-input --upgrade pip setuptools wheel; then
+    echo "[!] Error: Failed to upgrade pip/setuptools/wheel inside .venv." >&2
+    echo "    Retry command: $VENV_PYTHON -m pip install --no-input --upgrade pip setuptools wheel" >&2
+    exit 1
+fi
+echo "[+] pip bootstrapped successfully."
+
+if [ ! -f "$REQ_FILE" ]; then
+    echo "[!] Error: $REQ_FILE not found." >&2
+    exit 1
+fi
+
+echo "[*] Installing client dependencies into .venv from requirements.txt..."
+if ! "$VENV_PYTHON" -m pip install --no-input -r "$REQ_FILE"; then
+    echo "[!] Error: pip install -r requirements.txt failed." >&2
+    echo "    Retry command: $VENV_PYTHON -m pip install --no-input -r $REQ_FILE" >&2
+    exit 1
+fi
+echo "[+] Dependencies installed successfully."
+
+echo "[*] Verifying installed Python packages..."
+if ! "$VENV_PYTHON" -c "import psutil, requests, dotenv; print('OK')"; then
+    echo "[!] Error: Package import verification failed inside .venv." >&2
+    echo "    Retry command: $VENV_PYTHON -m pip install --no-input -r $REQ_FILE" >&2
+    exit 1
+fi
+echo "[+] Import verification passed (psutil, requests, dotenv)."
 echo ""
 
 # 4. Check for existing .env configuration

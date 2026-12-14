@@ -22,7 +22,7 @@ The PC Client Agent runs on host workstations, laptops, or embedded Linux comput
 
 * **Python:** 3.11+
 * **Operating Systems:** Windows 10/11, Linux (Ubuntu, Debian, Fedora, Arch, Raspberry Pi OS), and macOS
-* **Dependencies:** `psutil>=5.9.0`, `requests>=2.31.0`, `python-dotenv>=1.0.0` (specified in [`requirements.txt`](requirements.txt))
+* **Dependencies:** `psutil>=5.9,<7`, `requests>=2.28,<3`, `python-dotenv>=1.0,<2` (specified in [`requirements.txt`](requirements.txt))
 
 ---
 
@@ -42,12 +42,15 @@ An interactive guided setup script automatically provisions a dedicated virtual 
   powershell -ExecutionPolicy Bypass -File install\setup.ps1
   ```
 
-The installer will prompt for:
-- **Central Server IP / Hostname** (default: `127.0.0.1`)
-- **Server Port** (default: `5000`)
-- **Device ID Override** (default: `PC-<hostname>`)
-- **Room / Location Tag** (e.g. `Lab-A`, `Room-101`, `Server-Rack-1`)
-- **Auto-Start on Boot** (systemd or Windows Scheduled Task)
+The installer will:
+1. Detect Python 3.11+ and create `client/.venv`.
+2. Bootstrap `pip`, `setuptools`, and `wheel` inside `.venv` (`ensurepip --upgrade`), then install `requirements.txt` and verify imports (`psutil`, `requests`, `dotenv`). If any step fails (e.g., offline), setup exits non-zero and prints the exact retry command.
+3. Prompt for:
+   - **Central Server IP / Hostname** (default: `127.0.0.1`)
+   - **Server Port** (default: `5000`)
+   - **Device ID Override** (default: `PC-<hostname>`)
+   - **Room / Location Tag** (e.g. `Lab-A`, `Room-101`, `Server-Rack-1`)
+   - **Auto-Start on Boot** (systemd or Windows Scheduled Task)
 
 ---
 

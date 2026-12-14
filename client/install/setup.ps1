@@ -44,32 +44,30 @@ if (-not (Test-Path $ClientScript)) {
     Write-Error "Could not locate client.py at $ClientScript"
 }
 
-# 2. Find system Python 3.11+
+# 2. Find system Python 3.11+ (prefer py -3.12 / py -3.11 on Windows, else python)
 Write-Host "[*] Detecting system Python 3.11+..." -ForegroundColor Cyan
 $SystemPython = $null
-$PyCommands = @("py.exe", "python.exe", "python3.exe")
-
-foreach ($cmdName in $PyCommands) {
-    $cmd = Get-Command $cmdName -ErrorAction SilentlyContinue
-    if ($cmd) {
-        $testCode = "import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)"
-        & $cmd.Source -c $testCode 2>$null
+$pyLauncher = Get-Command "py.exe" -ErrorAction SilentlyContinue
+if ($pyLauncher) {
+    $pyArgs = @("-3.12", "-3.11", "-3")
+    foreach ($flag in $pyArgs) {
+        & $pyLauncher.Source $flag -c "import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)" 2>$null
         if ($LASTEXITCODE -eq 0) {
-            $SystemPython = $cmd.Source
+            $SystemPython = "$($pyLauncher.Source) $flag"
             break
         }
     }
 }
 
 if (-not $SystemPython) {
-    # If standard PATH commands failed, test py launcher with specific 3.11/3.12 flags
-    $pyLauncher = Get-Command "py.exe" -ErrorAction SilentlyContinue
-    if ($pyLauncher) {
-        $pyArgs = @("-3.12", "-3.11", "-3")
-        foreach ($flag in $pyArgs) {
-            & $pyLauncher.Source $flag -c "import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)" 2>$null
+    $PyCommands = @("python.exe", "python3.exe", "py.exe")
+    foreach ($cmdName in $PyCommands) {
+        $cmd = Get-Command $cmdName -ErrorAction SilentlyContinue
+        if ($cmd) {
+            $testCode = "import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)"
+            & $cmd.Source -c $testCode 2>$null
             if ($LASTEXITCODE -eq 0) {
-                $SystemPython = "$($pyLauncher.Source) $flag"
+                $SystemPython = $cmd.Source
                 break
             }
         }
@@ -77,7 +75,9 @@ if (-not $SystemPython) {
 }
 
 if (-not $SystemPython) {
-    Write-Error "Python 3.11+ is required but was not found in PATH. Please install Python 3.11 or newer."
+    Write-Host "[!] Error: Python 3.11+ is required but was not found in PATH." -ForegroundColor Red
+    Write-Host "    Please install Python 3.11 or newer from https://www.python.org/downloads/ (check 'Add python.exe to PATH')." -ForegroundColor Yellow
+    exit 1
 }
 
 Write-Host "[+] Located Python interpreter: $SystemPython" -ForegroundColor Green
@@ -89,43 +89,82 @@ $VenvPython = Join-Path $VenvDir "Scripts\python.exe"
 $VenvPythonw = Join-Path $VenvDir "Scripts\pythonw.exe"
 if (-not (Test-Path $VenvPython)) {
     Write-Host "[*] Creating dedicated virtual environment at $VenvDir..." -ForegroundColor Cyan
+    $venvOutput = ""
     if ($SystemPython -match '^(.+\.exe)\s+(-\d.*)$') {
         $baseExe = $Matches[1]
         $extraArg = $Matches[2]
-        & $baseExe $extraArg -m venv $VenvDir
+        $venvOutput = & $baseExe $extraArg -m venv $VenvDir 2>&1 | Out-String
     } else {
-        & $SystemPython -m venv $VenvDir
+        $venvOutput = & $SystemPython -m venv $VenvDir 2>&1 | Out-String
     }
 
-    if (-not (Test-Path $VenvPython)) {
-        Write-Error "Failed to create virtual environment at $VenvDir"
+    if ($LASTEXITCODE -ne 0 -or -not (Test-Path $VenvPython)) {
+        Write-Host "[!] Error: Failed to create virtual environment at $VenvDir" -ForegroundColor Red
+        if ($venvOutput) { Write-Host $venvOutput -ForegroundColor DarkGray }
+        if ($venvOutput -match "Visual C\+\+|long path|MAX_PATH|FileNotFoundError") {
+            Write-Host "    Tip: Enable Windows Long Paths (regedit / Group Policy) or install standard Python from python.org." -ForegroundColor Yellow
+        }
+        exit 1
     }
     Write-Host "[+] Virtual environment created successfully." -ForegroundColor Green
 } else {
     Write-Host "[*] Using existing virtual environment at $VenvDir." -ForegroundColor Gray
 }
 
-# 4. Install dependencies into .venv
-if (Test-Path $ReqFile) {
-    Write-Host "[*] Installing client dependencies into .venv from requirements.txt..." -ForegroundColor Cyan
-    $prevEAP = $ErrorActionPreference
-    $ErrorActionPreference = "Continue"
-    try {
-        & $VenvPython -m pip install --upgrade pip 2>&1 | Out-Null
-        & $VenvPython -m pip install -r $ReqFile
-        if ($LASTEXITCODE -eq 0) {
-            Write-Host "[+] Dependencies installed successfully." -ForegroundColor Green
-        } else {
-            Write-Warning "pip install exited with code $LASTEXITCODE. If offline or in a restricted network, install dependencies when connected via: & '$VenvPython' -m pip install -r '$ReqFile'"
-        }
-    } catch {
-        Write-Warning "Could not complete pip install: $($_.Exception.Message)"
-    } finally {
-        $ErrorActionPreference = $prevEAP
-    }
-} else {
-    Write-Warning "requirements.txt not found at $ReqFile. Skipping dependency installation."
+# 4. Bootstrap pip inside .venv and install dependencies (hard-fail on any error)
+Write-Host "[*] Bootstrapping pip inside .venv..." -ForegroundColor Cyan
+$prevEAP = $ErrorActionPreference
+$ErrorActionPreference = "Continue"
+
+$ensurepipOut = & $VenvPython -m ensurepip --upgrade 2>&1 | Out-String
+if ($LASTEXITCODE -ne 0) {
+    $ErrorActionPreference = $prevEAP
+    Write-Host "[!] Error: ensurepip failed inside .venv (exit code $LASTEXITCODE)." -ForegroundColor Red
+    Write-Host $ensurepipOut
+    Write-Host "    Retry command: & '$VenvPython' -m ensurepip --upgrade" -ForegroundColor Yellow
+    exit 1
 }
+
+$pipUpgradeOut = & $VenvPython -m pip install --no-input --upgrade pip setuptools wheel 2>&1 | Out-String
+if ($LASTEXITCODE -ne 0) {
+    $ErrorActionPreference = $prevEAP
+    Write-Host "[!] Error: Failed to upgrade pip/setuptools/wheel inside .venv (exit code $LASTEXITCODE)." -ForegroundColor Red
+    Write-Host $pipUpgradeOut
+    Write-Host "    Retry command: & '$VenvPython' -m pip install --no-input --upgrade pip setuptools wheel" -ForegroundColor Yellow
+    exit 1
+}
+Write-Host "[+] pip bootstrapped successfully." -ForegroundColor Green
+
+if (-not (Test-Path $ReqFile)) {
+    $ErrorActionPreference = $prevEAP
+    Write-Host "[!] Error: requirements.txt not found at $ReqFile." -ForegroundColor Red
+    exit 1
+}
+
+Write-Host "[*] Installing client dependencies into .venv from requirements.txt..." -ForegroundColor Cyan
+$pipInstallOut = & $VenvPython -m pip install --no-input -r $ReqFile 2>&1 | Out-String
+$pipExit = $LASTEXITCODE
+if ($pipExit -ne 0) {
+    $ErrorActionPreference = $prevEAP
+    Write-Host "[!] Error: pip install -r requirements.txt failed with exit code $pipExit." -ForegroundColor Red
+    Write-Host $pipInstallOut
+    Write-Host "    Retry command: & '$VenvPython' -m pip install --no-input -r '$ReqFile'" -ForegroundColor Yellow
+    exit 1
+}
+Write-Host "[+] Dependencies installed successfully." -ForegroundColor Green
+
+# Verify imports inside .venv
+Write-Host "[*] Verifying installed Python packages..." -ForegroundColor Cyan
+$verifyOut = & $VenvPython -c "import psutil, requests, dotenv; print('OK')" 2>&1 | Out-String
+if ($LASTEXITCODE -ne 0 -or $verifyOut -notmatch "OK") {
+    $ErrorActionPreference = $prevEAP
+    Write-Host "[!] Error: Package import verification failed inside .venv." -ForegroundColor Red
+    Write-Host $verifyOut
+    Write-Host "    Retry command: & '$VenvPython' -m pip install --no-input -r '$ReqFile'" -ForegroundColor Yellow
+    exit 1
+}
+$ErrorActionPreference = $prevEAP
+Write-Host "[+] Import verification passed (psutil, requests, dotenv)." -ForegroundColor Green
 Write-Host ""
 
 # 5. Check for existing .env configuration
